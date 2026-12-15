@@ -25,6 +25,14 @@ function App() {
   }, [errorMsg])
 
   useEffect(() => {
+    return () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [])
+
+  useEffect(() => {
     const saved = localStorage.getItem('doubt_history')
     if (saved) {
       try {
@@ -118,13 +126,11 @@ function App() {
     if (isSpeaking) {
       stopSpeaking();
       // Show all steps if stopped manually
-      setCurrentStepIndex(answer.steps.length - 1);
+      setCurrentStepIndex(answer?.steps ? answer.steps.length - 1 : -1);
       return;
     }
-    
+
     window.speechSynthesis.cancel();
-    setIsSpeaking(true);
-    setCurrentStepIndex(-1); // Hide everything initially
 
     const lang = isHindi ? 'hi-IN' : 'en-IN';
     
@@ -147,14 +153,19 @@ function App() {
           const u = new SpeechSynthesisUtterance(text);
           u.lang = lang;
           u.onstart = () => setCurrentStepIndex(index);
-          // When the very last utterance finishes, reset state
-          if (index === answer.steps.length - 1) {
-            u.onend = () => setIsSpeaking(false);
-          }
           utterances.push(u);
         }
       });
     }
+
+    if (utterances.length === 0) {
+      setIsSpeaking(false);
+      return;
+    }
+
+    utterances[utterances.length - 1].onend = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    setCurrentStepIndex(-1); // Hide everything initially
 
     utterances.forEach(u => {
       u.onerror = (e) => {
