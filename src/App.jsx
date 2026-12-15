@@ -28,9 +28,15 @@ function App() {
   }, [])
 
   const saveToHistory = (item) => {
-    const newHistory = [item, ...history].slice(0, 10);
-    setHistory(newHistory)
-    localStorage.setItem('doubt_history', JSON.stringify(newHistory))
+    setHistory((prev) => {
+      const newHistory = [item, ...prev].slice(0, 10);
+      try {
+        localStorage.setItem('doubt_history', JSON.stringify(newHistory));
+      } catch (e) {
+        console.error('Failed to save history to localStorage', e);
+      }
+      return newHistory;
+    });
   }
 
   const toggleLanguage = () => {
