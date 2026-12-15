@@ -13,8 +13,16 @@ function App() {
   const [history, setHistory] = useState([])
   const [isSpeaking, setIsSpeaking] = useState(false)
   const [currentStepIndex, setCurrentStepIndex] = useState(-1)
+  const [errorMsg, setErrorMsg] = useState(null)
   
   const fileInputRef = useRef(null)
+  const errorBannerRef = useRef(null)
+
+  useEffect(() => {
+    if (errorMsg && errorBannerRef.current) {
+      errorBannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+  }, [errorMsg])
 
   useEffect(() => {
     const saved = localStorage.getItem('doubt_history')
@@ -50,7 +58,8 @@ function App() {
       const reader = new FileReader()
       reader.onloadend = () => {
         setSelectedImage(reader.result)
-        setAnswer(null) 
+        setAnswer(null)
+        setErrorMsg(null)
         stopSpeaking()
       }
       reader.readAsDataURL(file)
@@ -60,6 +69,7 @@ function App() {
   const resetImage = () => {
     setSelectedImage(null)
     setAnswer(null)
+    setErrorMsg(null)
     stopSpeaking()
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
@@ -70,6 +80,7 @@ function App() {
     if (!selectedImage) return;
     
     setIsLoading(true)
+    setErrorMsg(null)
     try {
       const result = await solveDoubt(selectedImage)
       setAnswer(result)
@@ -83,7 +94,7 @@ function App() {
         timestamp: new Date().toLocaleDateString()
       })
     } catch (error) {
-      alert(error.message)
+      setErrorMsg(error.message || (isHindi ? 'कुछ गलत हो गया। कृपया पुनः प्रयास करें।' : 'Something went wrong. Please try again.'))
     } finally {
       setIsLoading(false)
     }
@@ -92,6 +103,7 @@ function App() {
   const loadFromHistory = (item) => {
     setSelectedImage(item.image)
     setAnswer(item.answer)
+    setErrorMsg(null)
     setCurrentStepIndex(item.answer.steps ? item.answer.steps.length - 1 : -1)
     stopSpeaking()
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -99,7 +111,7 @@ function App() {
 
   const speak = () => {
     if (!('speechSynthesis' in window)) {
-      alert("Text-to-speech is not supported in your browser.");
+      setErrorMsg(isHindi ? 'आपके ब्राउज़र में टेक्स्ट-टू-स्पीच समर्थित नहीं है।' : 'Text-to-speech is not supported in your browser.');
       return;
     }
 
@@ -177,6 +189,19 @@ function App() {
       </header>
 
       <main className="main-content">
+        {errorMsg && (
+          <div ref={errorBannerRef} className="error-banner" role="alert">
+            <span>{errorMsg}</span>
+            <button
+              type="button"
+              className="error-dismiss"
+              onClick={() => setErrorMsg(null)}
+              aria-label={isHindi ? 'त्रुटि बंद करें' : 'Dismiss error'}
+            >
+              ✕
+            </button>
+          </div>
+        )}
         {!selectedImage ? (
           <>
             <div className="upload-container">
