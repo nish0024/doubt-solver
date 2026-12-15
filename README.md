@@ -56,19 +56,18 @@ To run this project locally:
    ```
 
 4. **Run the development server:**
-   Because this project uses serverless functions, it is recommended to use the Vercel CLI for local development:
+   Because `/api/solve` is a Vercel serverless function (`api/solve.js`), run with the Vercel CLI to serve both the frontend and API locally:
    ```bash
-   npm run dev
-   # OR for serverless support:
    vercel dev
    ```
+   *(Use `npm run dev` if you only want to preview the Vite frontend on `http://localhost:5173`.)*
 
 5. **Open the app:**
-   Navigate to `http://localhost:3000` (or the port provided by Vite/Vercel) in your browser.
+   Navigate to `http://localhost:3000` (when using `vercel dev`) in your browser.
 
-## 📱 Screenshots
+## 📄 License
 
-*(Add screenshots of the mobile UI, the active TTS highlighting, and the animated visual aids here!)*
+This project is licensed under the [MIT License](./LICENSE).
 
 ---
 <div align="center">
